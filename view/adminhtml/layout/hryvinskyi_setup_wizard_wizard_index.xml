@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <!-- The page every wizard is served from: one island of the admin page host, which the page's action opens with
+         the wizard's island. The host links the kit's stylesheet in the head and the frame's and the contributed
+         stylesheets after it, so the frame's rules override kit parts, and a plug-in's the frame's, by order alone. -->
+    <update handle="hryvinskyi_admin_ui_island"/>
+    <body>
+        <!-- The frame carries the page heading; the admin's own title bar would repeat it -->
+        <referenceBlock name="page.title" remove="true"/>
+    </body>
+</page>

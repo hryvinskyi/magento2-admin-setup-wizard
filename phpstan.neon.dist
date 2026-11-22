@@ -1,0 +1,24 @@
+parameters:
+    level: 10
+    paths:
+        - .
+    excludePaths:
+        - vendor (?)
+        - Test/Js/node_modules (?)
+        - frontend/*/node_modules (?)
+        - Test/phpstan/generated
+    bootstrapFiles:
+        - ../../../../vendor/autoload.php
+        - ../../../../dev/tests/integration/framework/autoload.php
+    scanFiles:
+        - Test/phpstan/generated/ConfigDataCollectionFactory.php
+        - Test/phpstan/generated/ConfigFactory.php
+        - Test/phpstan/generated/ScopedValuesInterfaceFactory.php
+        - Test/phpstan/generated/ScopeIdInterfaceFactory.php
+        - Test/phpstan/generated/SettingDescriptorInterfaceFactory.php
+        - Test/phpstan/generated/StoreCollectionFactory.php
+        - Test/phpstan/generated/WebsiteCollectionFactory.php
+        - Test/phpstan/generated/WizardDefinitionInterfaceFactory.php
+        - Test/phpstan/generated/WizardIslandFactory.php
+    scanDirectories:
+        - ../../../../dev/tests/integration/framework

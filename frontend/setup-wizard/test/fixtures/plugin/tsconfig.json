@@ -1,0 +1,37 @@
+{
+    "compilerOptions": {
+        "target": "ES2022",
+        "lib": ["ES2022", "DOM"],
+        "module": "ESNext",
+        "moduleResolution": "Bundler",
+        "allowImportingTsExtensions": true,
+        "noEmit": true,
+        "strict": true,
+        "noUncheckedIndexedAccess": true,
+        "exactOptionalPropertyTypes": true,
+        "noImplicitOverride": true,
+        "noImplicitReturns": true,
+        "noFallthroughCasesInSwitch": true,
+        "noUnusedLocals": true,
+        "noUnusedParameters": true,
+        "isolatedModules": true,
+        "verbatimModuleSyntax": true,
+        "erasableSyntaxOnly": true,
+        "forceConsistentCasingInFileNames": true,
+        "jsx": "react-jsx",
+        "jsxImportSource": "preact",
+        "types": [],
+        "paths": {
+            "@hryvinskyi/admin-setup-wizard": ["../../../types/sdk/index.d.ts"],
+            "@hryvinskyi/admin-ui": [
+                "../../../../../../AdminUi/frontend/admin-ui/types/index.d.ts",
+                "../../../../../../magento2-admin-ui/frontend/admin-ui/types/index.d.ts",
+                "../../../../../../../../../vendor/hryvinskyi/magento2-admin-ui/frontend/admin-ui/types/index.d.ts"
+            ],
+            "preact": ["../../../node_modules/preact/src/index.d.ts"],
+            "preact/hooks": ["../../../node_modules/preact/hooks/src/index.d.ts"],
+            "preact/jsx-runtime": ["../../../node_modules/preact/jsx-runtime/src/index.d.ts"]
+        }
+    },
+    "include": ["src"]
+}

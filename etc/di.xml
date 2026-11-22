@@ -1,0 +1,185 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <!-- Wizards: the registry of declared wizards and who may open each -->
+    <preference for="Hryvinskyi\AdminSetupWizard\Api\WizardDefinitionsInterface"
+                type="Hryvinskyi\AdminSetupWizard\Model\Wizard\WizardDefinitions"/>
+    <preference for="Hryvinskyi\AdminSetupWizard\Api\WizardAccessInterface"
+                type="Hryvinskyi\AdminSetupWizard\Model\Wizard\WizardAccess"/>
+
+    <!-- Scopes: the scope tree a wizard offers -->
+    <preference for="Hryvinskyi\AdminSetupWizard\Api\ScopeTreeInterface"
+                type="Hryvinskyi\AdminSetupWizard\Model\Scope\ScopeTree"/>
+
+    <!-- Settings: the declared settings, their kinds and field handlers, their values and the state of a wizard -->
+    <preference for="Hryvinskyi\AdminSetupWizard\Api\SettingDescriptorsInterface"
+                type="Hryvinskyi\AdminSetupWizard\Model\Setting\SettingDescriptors"/>
+    <preference for="Hryvinskyi\AdminSetupWizard\Api\SettingKindsInterface"
+                type="Hryvinskyi\AdminSetupWizard\Model\Setting\SettingKinds"/>
+    <preference for="Hryvinskyi\AdminSetupWizard\Api\SettingFieldsPoolInterface"
+                type="Hryvinskyi\AdminSetupWizard\Model\Setting\SettingFieldsPool"/>
+    <preference for="Hryvinskyi\AdminSetupWizard\Api\ScopedValuesReaderInterface"
+                type="Hryvinskyi\AdminSetupWizard\Model\Setting\ScopedValuesReader"/>
+    <preference for="Hryvinskyi\AdminSetupWizard\Api\PatternTranslatorInterface"
+                type="Hryvinskyi\AdminSetupWizard\Model\Setting\PatternTranslator"/>
+    <preference for="Hryvinskyi\AdminSetupWizard\Api\WizardStateInterface"
+                type="Hryvinskyi\AdminSetupWizard\Model\Setting\WizardState"/>
+
+    <!-- Configuration: what is read from the configuration page, the stored rows, the shipped config and the
+         deployment configuration -->
+    <preference for="Hryvinskyi\AdminSetupWizard\Api\ConfigFieldLookupInterface"
+                type="Hryvinskyi\AdminSetupWizard\Model\Config\ConfigFieldLookup"/>
+    <preference for="Hryvinskyi\AdminSetupWizard\Api\SettingPresentationInterface"
+                type="Hryvinskyi\AdminSetupWizard\Model\Config\SettingPresentation"/>
+    <preference for="Hryvinskyi\AdminSetupWizard\Api\SettingAccessInterface"
+                type="Hryvinskyi\AdminSetupWizard\Model\Config\SettingAccess"/>
+    <preference for="Hryvinskyi\AdminSetupWizard\Api\BuiltInDefaultsInterface"
+                type="Hryvinskyi\AdminSetupWizard\Model\Config\BuiltInDefaults"/>
+    <preference for="Hryvinskyi\AdminSetupWizard\Api\StoredSettingsInterface"
+                type="Hryvinskyi\AdminSetupWizard\Model\Config\StoredSettings"/>
+    <preference for="Hryvinskyi\AdminSetupWizard\Api\SettingLocksInterface"
+                type="Hryvinskyi\AdminSetupWizard\Model\Config\SettingLocks"/>
+
+    <!-- Saving: the request is checked whole, then written section by section through the configuration model -->
+    <preference for="Hryvinskyi\AdminSetupWizard\Api\WizardSaverInterface"
+                type="Hryvinskyi\AdminSetupWizard\Model\Saving\WizardSaver"/>
+    <preference for="Hryvinskyi\AdminSetupWizard\Model\Saving\ChangePlannerInterface"
+                type="Hryvinskyi\AdminSetupWizard\Model\Saving\ChangePlanner"/>
+    <preference for="Hryvinskyi\AdminSetupWizard\Api\SectionWriterInterface"
+                type="Hryvinskyi\AdminSetupWizard\Model\Saving\SectionWriter"/>
+    <preference for="Hryvinskyi\AdminSetupWizard\Api\ConfigGroupsBuilderInterface"
+                type="Hryvinskyi\AdminSetupWizard\Model\Saving\ConfigGroupsBuilder"/>
+    <preference for="Hryvinskyi\AdminSetupWizard\Api\ConfigFieldPathInterface"
+                type="Hryvinskyi\AdminSetupWizard\Model\Saving\ConfigFieldPath"/>
+
+    <!-- Draft items and the session: what step plug-ins add, and the addresses a wizard's page needs -->
+    <preference for="Hryvinskyi\AdminSetupWizard\Api\DraftItemsInterface"
+                type="Hryvinskyi\AdminSetupWizard\Model\Item\DraftItems"/>
+    <preference for="Hryvinskyi\AdminSetupWizard\Api\WizardSessionInterface"
+                type="Hryvinskyi\AdminSetupWizard\Model\Session\WizardSession"/>
+    <preference for="Hryvinskyi\AdminSetupWizard\Api\WizardUrlsInterface"
+                type="Hryvinskyi\AdminSetupWizard\Model\Session\WizardUrls"/>
+
+    <!-- HTTP: the JSON body, the save request and the JSON answer every wizard endpoint shares -->
+    <preference for="Hryvinskyi\AdminSetupWizard\Api\Http\JsonAnswerInterface"
+                type="Hryvinskyi\AdminSetupWizard\Model\Http\JsonAnswer"/>
+    <preference for="Hryvinskyi\AdminSetupWizard\Api\Http\JsonBodyInterface"
+                type="Hryvinskyi\AdminSetupWizard\Model\Http\JsonBody"/>
+    <preference for="Hryvinskyi\AdminSetupWizard\Api\Http\SaveRequestReaderInterface"
+                type="Hryvinskyi\AdminSetupWizard\Model\Http\SaveRequestReader"/>
+    <type name="Hryvinskyi\AdminSetupWizard\Model\Http\JsonBody">
+        <arguments>
+            <argument name="serializer" xsi:type="object">Magento\Framework\Serialize\Serializer\Json</argument>
+        </arguments>
+    </type>
+
+    <!-- The page: what modules contribute to each wizard's page, the page configuration the browser boots from, and
+         the island the admin page host prints for one wizard at one scope -->
+    <preference for="Hryvinskyi\AdminSetupWizard\Model\Page\ContributionsInterface"
+                type="Hryvinskyi\AdminSetupWizard\Model\Page\Contributions"/>
+    <preference for="Hryvinskyi\AdminSetupWizard\Api\MergedContributionsInterface"
+                type="Hryvinskyi\AdminSetupWizard\Model\Page\MergedContributions"/>
+    <preference for="Hryvinskyi\AdminSetupWizard\Model\Page\InitialScopeInterface"
+                type="Hryvinskyi\AdminSetupWizard\Model\Page\InitialScope"/>
+    <preference for="Hryvinskyi\AdminSetupWizard\Api\WizardPageConfigInterface"
+                type="Hryvinskyi\AdminSetupWizard\Model\Page\WizardPageConfig"/>
+    <preference for="Hryvinskyi\AdminSetupWizard\Model\Page\WizardIslandFactoryInterface"
+                type="Hryvinskyi\AdminSetupWizard\Model\Page\WizardIslandFactoryAdapter"/>
+    <type name="Hryvinskyi\AdminSetupWizard\Model\Page\MergedContributions">
+        <arguments>
+            <argument name="frame" xsi:type="object">Hryvinskyi\AdminSetupWizard\Model\Page\FrameContribution</argument>
+        </arguments>
+    </type>
+
+    <!-- Values: the factories Magento generates for these interfaces create the preferred class -->
+    <preference for="Hryvinskyi\AdminSetupWizard\Api\Data\WizardDefinitionInterface"
+                type="Hryvinskyi\AdminSetupWizard\Model\Wizard\WizardDefinition"/>
+    <preference for="Hryvinskyi\AdminSetupWizard\Api\Data\ScopeIdInterface"
+                type="Hryvinskyi\AdminSetupWizard\Model\Scope\ScopeId"/>
+    <preference for="Hryvinskyi\AdminSetupWizard\Api\Data\SettingDescriptorInterface"
+                type="Hryvinskyi\AdminSetupWizard\Model\Setting\SettingDescriptor"/>
+    <preference for="Hryvinskyi\AdminSetupWizard\Api\Data\ScopedValuesInterface"
+                type="Hryvinskyi\AdminSetupWizard\Model\Setting\ScopedValues"/>
+
+    <!-- Typed factory ports, each a thin adapter over a generated factory -->
+    <preference for="Hryvinskyi\AdminSetupWizard\Api\WizardDefinitionFactoryInterface"
+                type="Hryvinskyi\AdminSetupWizard\Model\Wizard\WizardDefinitionFactoryAdapter"/>
+    <preference for="Hryvinskyi\AdminSetupWizard\Api\ScopeIdFactoryInterface"
+                type="Hryvinskyi\AdminSetupWizard\Model\Scope\ScopeIdFactoryAdapter"/>
+    <preference for="Hryvinskyi\AdminSetupWizard\Api\SettingDescriptorFactoryInterface"
+                type="Hryvinskyi\AdminSetupWizard\Model\Setting\SettingDescriptorFactoryAdapter"/>
+    <preference for="Hryvinskyi\AdminSetupWizard\Api\ScopedValuesFactoryInterface"
+                type="Hryvinskyi\AdminSetupWizard\Model\Setting\ScopedValuesFactoryAdapter"/>
+
+    <!--
+        Extension points. Another module adds items to these six arguments from its own global etc/di.xml, and
+        names this module in its module.xml sequence and composer.json: an area di.xml (adminhtml, frontend, ...)
+        that names one of them replaces the whole list in that area instead of adding to it. Each declaration is
+        checked when its wizard is asked for, so a wrong one fails that wizard alone.
+        - definitions: item name = the wizard id (a lower-case letter, then up to 31 lower-case letters, digits and
+          underscores), item = an array with title, acl_resource, menu_id, config_section and close_route (strings,
+          required), breadcrumbs (an array of strings), icon (a string) and reach (default, website or store; store
+          when left out). Title and breadcrumbs are source phrases; this module does not translate them.
+        - descriptors: item name = the wizard id, item = an array whose item names are the setting keys and whose
+          items are arrays with path, kind and step (strings, required), and pattern (a PCRE pattern with its
+          delimiters), case_insensitive (a boolean), min and max (whole numbers).
+        - kinds: item name = the kind's code, item = an object implementing
+          Hryvinskyi\AdminSetupWizard\Api\SettingKindInterface whose getCode() returns that name.
+        - fields: item name = the wizard id, item = an array whose item names are the setting keys and whose items
+          are objects implementing Hryvinskyi\AdminSetupWizard\Api\SettingFieldsInterface, for a setting stored
+          under more than its descriptor's one path.
+        - draftItems: item name = the wizard id, item = an array whose item names are the item ids and whose items
+          are objects implementing Hryvinskyi\AdminSetupWizard\Api\DraftItemProviderInterface whose getId() returns
+          that name: something a step plug-in edits that is not a setting and saves through an endpoint of its own.
+        - contributions: item name = the wizard id, item = an array whose item names are the module's own names and
+          whose items are objects implementing Hryvinskyi\AdminSetupWizard\Api\WizardContributionInterface: the
+          phrases, step plug-ins, imports, stylesheets and plug-in data the module adds to that wizard's page. A
+          virtual type of Hryvinskyi\AdminSetupWizard\Model\Page\Contribution declares all five as data, its
+          phrases marked translate="true". The frame's own part is added to every wizard's page by the merger,
+          ahead of these.
+    -->
+    <type name="Hryvinskyi\AdminSetupWizard\Model\Wizard\WizardDefinitions">
+        <arguments>
+            <argument name="definitions" xsi:type="array"/>
+        </arguments>
+    </type>
+    <type name="Hryvinskyi\AdminSetupWizard\Model\Setting\SettingDescriptors">
+        <arguments>
+            <argument name="descriptors" xsi:type="array"/>
+        </arguments>
+    </type>
+    <type name="Hryvinskyi\AdminSetupWizard\Model\Setting\SettingKinds">
+        <arguments>
+            <argument name="kinds" xsi:type="array">
+                <item name="flag" xsi:type="object">Hryvinskyi\AdminSetupWizard\Model\Setting\Kind\FlagKind</item>
+                <item name="choice" xsi:type="object">Hryvinskyi\AdminSetupWizard\Model\Setting\Kind\ChoiceKind</item>
+                <item name="text" xsi:type="object">Hryvinskyi\AdminSetupWizard\Model\Setting\Kind\TextKind</item>
+                <item name="number" xsi:type="object">Hryvinskyi\AdminSetupWizard\Model\Setting\Kind\NumberKind</item>
+                <item name="secret" xsi:type="object">Hryvinskyi\AdminSetupWizard\Model\Setting\Kind\SecretKind</item>
+            </argument>
+        </arguments>
+    </type>
+    <type name="Hryvinskyi\AdminSetupWizard\Model\Setting\SettingFieldsPool">
+        <arguments>
+            <argument name="onePath" xsi:type="object">Hryvinskyi\AdminSetupWizard\Model\Setting\Fields\OnePathFields</argument>
+            <argument name="fields" xsi:type="array"/>
+        </arguments>
+    </type>
+    <type name="Hryvinskyi\AdminSetupWizard\Model\Item\DraftItems">
+        <arguments>
+            <argument name="draftItems" xsi:type="array"/>
+        </arguments>
+    </type>
+    <type name="Hryvinskyi\AdminSetupWizard\Model\Page\Contributions">
+        <arguments>
+            <argument name="contributions" xsi:type="array"/>
+        </arguments>
+    </type>
+</config>

@@ -1,0 +1,81 @@
+{
+    "scopes": [
+        {"id": "default", "type": "default", "name": "Default Config", "code": "", "parent": null},
+        {"id": "website:1", "type": "website", "name": "Main Website", "code": "base", "domain": "shop.test", "parent": "default"},
+        {"id": "store:1", "type": "store", "name": "English", "code": "en", "parent": "website:1"},
+        {"id": "store:2", "type": "store", "name": "French", "code": "fr", "parent": "website:1"},
+        {"id": "website:2", "type": "website", "name": "Trade", "code": "trade", "parent": "default"},
+        {"id": "store:3", "type": "store", "name": "Trade view", "code": "trade_en", "parent": "website:2"}
+    ],
+    "settings": [
+        {
+            "key": "enabled",
+            "path": "test_section/general/enabled",
+            "kind": "flag",
+            "step": "basics",
+            "label": "Enabled",
+            "options": [{"value": "1", "label": "Yes"}, {"value": "0", "label": "No"}],
+            "reach": "store",
+            "builtIn": true,
+            "values": {"store:1": false},
+            "locks": {}
+        },
+        {
+            "key": "layout",
+            "path": "test_section/general/layout",
+            "kind": "choice",
+            "step": "basics",
+            "label": "Layout",
+            "options": [{"value": "compact", "label": "Compact"}, {"value": "wide", "label": "Wide"}],
+            "reach": "store",
+            "builtIn": "compact",
+            "values": {},
+            "locks": {}
+        },
+        {
+            "key": "reference",
+            "path": "test_section/general/reference",
+            "kind": "text",
+            "step": "details",
+            "label": "Reference",
+            "options": [],
+            "reach": "store",
+            "builtIn": "",
+            "values": {"default": "REF-ONE", "website:1": "REF-TWO", "website:2": "REF-LOCKED"},
+            "locks": {"website:2": "Fixed by the deployment configuration."},
+            "pattern": {"source": "^REF-[A-Z0-9]+$", "flags": ""},
+            "caseInsensitive": true
+        },
+        {
+            "key": "batch_size",
+            "path": "test_section/limits/batch_size",
+            "kind": "number",
+            "step": "details",
+            "label": "Batch size",
+            "options": [],
+            "reach": "default",
+            "builtIn": "25",
+            "values": {"default": "50"},
+            "locks": {},
+            "pattern": {"source": "^[0-9]+$", "flags": ""},
+            "min": 1,
+            "max": 500
+        },
+        {
+            "key": "access_key",
+            "path": "test_section/remote/access_key",
+            "kind": "secret",
+            "step": "connection",
+            "label": "Access key",
+            "options": [],
+            "reach": "website",
+            "builtIn": {"set": false},
+            "values": {"default": {"set": true}, "website:1": {"set": false}},
+            "locks": {}
+        }
+    ],
+    "items": {
+        "test_item": {"rows": [{"code": "one", "enabled": true}, {"code": "two", "enabled": false}]},
+        "blank_item": {}
+    }
+}

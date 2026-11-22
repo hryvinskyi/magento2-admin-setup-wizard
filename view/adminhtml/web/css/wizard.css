@@ -1,0 +1,948 @@
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+
+/*
+ * The admin setup wizard's frame: the parts every wizard shares, drawn under the root the admin page host prints,
+ * `class="hui admin-setup-wizard"`. No rule here reaches outside that root.
+ *
+ * The wizard is drawn by the admin UI kit. Its root carries the kit's root class `hui` beside `admin-setup-wizard`,
+ * and the page host links the kit's stylesheet before this one. The kit provides the typeface, the `--hui-*` tokens,
+ * the base rules, the loading line the host prints in the root, and every part a step composes: buttons, cards,
+ * panels and columns, messages, fields, controls, badges, the status panel and a card's state when it has nothing to
+ * show, all as `hui-*` classes. This file keeps what belongs to the frame alone, and every class it declares starts
+ * with `admin-setup-wizard`.
+ *
+ * The rules here read the kit's `--hui-*` tokens, so a theme restyles the wizard by overriding those properties. A
+ * value the kit has no token for is a frame token (`--admin-setup-wizard-*`) on the root; where the value is a kit
+ * token's, it is defined from that token.
+ *
+ * Every rule hangs from the root class, which also gives it the weight to adjust a kit part: the kit's base
+ * component classes are single classes, so a rule here wins over one by carrying more weight; a tone, state or
+ * modifier of the kit is restyled through its tokens. A step plug-in's stylesheet is linked after this one.
+ *
+ * The frame switches between a wide and a narrow layout with `data-layout` on `.admin-setup-wizard-frame`, set from
+ * the width of the wizard's own box (not the window's).
+ *
+ * Sections: tokens and base · frame (header, scope bar, body, stepper, step heading, footer) · kit parts inside the
+ * frame · the review step (the table of changes, the outcome marks, the discard question, what holds the save back,
+ * the empty and the success states).
+ */
+
+/* ------------------------------------------------------------------------------------------------------------
+ * Tokens and base
+ * ------------------------------------------------------------------------------------------------------------ */
+
+/*
+ * The frame's own tokens: values the kit has no token for (the frame's shadows, a few lines and tones). Where the
+ * value is a kit token's, it is defined from that token, so a theme that restyles the kit restyles these with it.
+ */
+.admin-setup-wizard {
+    --admin-setup-wizard-line-soft: #ebebeb;
+    --admin-setup-wizard-line-muted: #c2c2c2;
+    --admin-setup-wizard-accent-ring: #cfe0f9;
+    --admin-setup-wizard-warn-ink: #8a5300;
+    --admin-setup-wizard-tint: var(--hui-subtle);
+    --admin-setup-wizard-ok-deep: #0d6b4c;
+    --admin-setup-wizard-ok-text: #2f5a4a;
+    --admin-setup-wizard-ok-panel: var(--hui-ok-bg);
+    --admin-setup-wizard-ok-divider: var(--hui-ok-line);
+    --admin-setup-wizard-error-row: #fff7f7;
+    --admin-setup-wizard-table-head: var(--hui-subtle);
+    --admin-setup-wizard-table-head-ink: #6e6e6e;
+    --admin-setup-wizard-table-head-line: #e1e1e1;
+    --admin-setup-wizard-shadow-frame: 0 2px 14px rgba(0, 0, 0, .12);
+    --admin-setup-wizard-shadow-footer: 0 -4px 12px rgba(0, 0, 0, .06);
+}
+
+/*
+ * The admin theme repaints every button's background and text on hover, focus and press. The frame's own
+ * button-based controls keep the colours of their resting state there; rules further down that style a hover or a
+ * selected state on purpose still win, because they come later or are more specific. (The kit resets its own
+ * switch.)
+ */
+.admin-setup-wizard .admin-setup-wizard-chip:is(:hover, :focus, :active) {
+    background: var(--hui-surface);
+    color: var(--hui-ink);
+}
+
+.admin-setup-wizard .admin-setup-wizard-step:is(:hover, :focus, :active) {
+    color: var(--hui-ink);
+}
+
+.admin-setup-wizard .admin-setup-wizard-step:is(:focus, :active) {
+    background: transparent;
+}
+
+.admin-setup-wizard .admin-setup-wizard-close:is(:focus, :active) {
+    background: transparent;
+}
+
+.admin-setup-wizard .admin-setup-wizard-close:is(:hover, :focus, :active) {
+    color: var(--hui-ink-soft);
+}
+
+/* ------------------------------------------------------------------------------------------------------------
+ * Frame
+ * ------------------------------------------------------------------------------------------------------------ */
+
+.admin-setup-wizard .admin-setup-wizard-frame {
+    display: flex;
+    flex-direction: column;
+    min-height: 900px;
+    background: var(--hui-canvas);
+    box-shadow: var(--admin-setup-wizard-shadow-frame);
+}
+
+/* Header */
+
+.admin-setup-wizard .admin-setup-wizard-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px 24px;
+    padding: 18px 30px;
+    background: var(--hui-surface);
+}
+
+.admin-setup-wizard .admin-setup-wizard-header__brand {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+}
+
+.admin-setup-wizard .admin-setup-wizard-header__tile {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    background: var(--hui-accent);
+    border-radius: var(--hui-radius-card);
+    color: var(--hui-on-accent);
+}
+
+.admin-setup-wizard .admin-setup-wizard-header__name {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.admin-setup-wizard .admin-setup-wizard-header__trail {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--hui-muted);
+}
+
+.admin-setup-wizard .admin-setup-wizard-header__title {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--hui-ink);
+}
+
+.admin-setup-wizard .admin-setup-wizard-header__actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.admin-setup-wizard .admin-setup-wizard-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    background: none;
+    border: 1px solid transparent;
+    border-radius: var(--hui-radius-box);
+    color: var(--hui-ink-soft);
+    cursor: pointer;
+}
+
+.admin-setup-wizard .admin-setup-wizard-close:hover {
+    background: var(--hui-canvas);
+}
+
+.admin-setup-wizard .admin-setup-wizard-close:focus-visible {
+    outline-offset: 1px;
+}
+
+/* Scope bar */
+
+.admin-setup-wizard .admin-setup-wizard-scopebar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    padding: 10px 30px;
+    background: var(--hui-surface);
+    border-top: 1px solid var(--admin-setup-wizard-line-soft);
+    border-bottom: 1px solid var(--hui-line);
+}
+
+.admin-setup-wizard .admin-setup-wizard-scopebar__label {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--hui-ink-soft);
+}
+
+.admin-setup-wizard .admin-setup-wizard-scopebar__line {
+    flex: 1;
+    min-width: 260px;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--hui-muted);
+    text-wrap: pretty;
+}
+
+/* Body: the stepper beside the main column, or above it when narrow */
+
+.admin-setup-wizard .admin-setup-wizard-body {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+}
+
+.admin-setup-wizard .admin-setup-wizard-frame[data-layout='narrow'] .admin-setup-wizard-body {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.admin-setup-wizard .admin-setup-wizard-main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.admin-setup-wizard .admin-setup-wizard-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 28px 32px 40px;
+}
+
+/* Stepper, wide */
+
+.admin-setup-wizard .admin-setup-wizard-stepper {
+    display: flex;
+    flex-direction: column;
+    padding: 20px 0;
+    background: var(--hui-surface);
+    border-right: 1px solid var(--hui-line);
+}
+
+.admin-setup-wizard .admin-setup-wizard-stepper__progress {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 0 20px 18px;
+}
+
+.admin-setup-wizard .admin-setup-wizard-stepper__progress-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--hui-muted);
+}
+
+.admin-setup-wizard .admin-setup-wizard-stepper__bar {
+    height: 6px;
+    overflow: hidden;
+    background: var(--admin-setup-wizard-line-soft);
+    border-radius: 3px;
+}
+
+.admin-setup-wizard .admin-setup-wizard-stepper__fill {
+    height: 100%;
+    background: var(--hui-ok);
+}
+
+.admin-setup-wizard .admin-setup-wizard-stepper__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/*
+ * Each item is a stacking context of its own, so the line drawn in it sits above the step's background (the hover
+ * and the current step's tint) and below the step's marker.
+ */
+.admin-setup-wizard .admin-setup-wizard-stepper__item {
+    position: relative;
+    z-index: 0;
+    margin: 0;
+}
+
+/*
+ * The line joining one step's marker to the next, drawn as two pieces inside each item so no item's background ever
+ * covers it: from the top of the item down to its marker, and from its marker down to the bottom of the item. The
+ * first item has no piece above its marker, the last none below. The line is centred on the marker: the step's
+ * 3px edge, its 17px padding and half the 30px marker, less half the line's width. The piece between two markers is
+ * green once the step above it is behind the person.
+ */
+.admin-setup-wizard .admin-setup-wizard-stepper__item:not(:first-child)::before,
+.admin-setup-wizard .admin-setup-wizard-stepper__item:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    left: 34px;
+    width: 2px;
+    background: var(--hui-line);
+    pointer-events: none;
+}
+
+.admin-setup-wizard .admin-setup-wizard-stepper__item:not(:first-child)::before {
+    top: 0;
+    height: 12px;
+}
+
+.admin-setup-wizard .admin-setup-wizard-stepper__item:not(:last-child)::after {
+    top: 42px;
+    bottom: 0;
+}
+
+.admin-setup-wizard .admin-setup-wizard-stepper__item:is([data-progress='done'], [data-progress='skipped'])::after,
+.admin-setup-wizard .admin-setup-wizard-stepper__item:is([data-progress='done'], [data-progress='skipped'])
+    + .admin-setup-wizard-stepper__item::before {
+    background: var(--hui-ok);
+}
+
+.admin-setup-wizard .admin-setup-wizard-step {
+    position: relative;
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+    width: 100%;
+    padding: 12px 18px 18px 17px;
+    text-align: left;
+    background: transparent;
+    border: 0;
+    border-left: 3px solid transparent;
+    font-family: var(--hui-font);
+    color: var(--hui-ink);
+    cursor: pointer;
+}
+
+.admin-setup-wizard .admin-setup-wizard-step:hover {
+    background: var(--hui-subtle);
+}
+
+.admin-setup-wizard .admin-setup-wizard-step:focus-visible {
+    outline-offset: -2px;
+}
+
+/* While a save is in flight no step can be opened. */
+.admin-setup-wizard .admin-setup-wizard-step:disabled,
+.admin-setup-wizard .admin-setup-wizard-chip:disabled {
+    cursor: default;
+}
+
+.admin-setup-wizard .admin-setup-wizard-step:disabled:hover {
+    background: transparent;
+}
+
+.admin-setup-wizard .admin-setup-wizard-step[data-status='current'] {
+    background: var(--hui-accent-bg);
+    border-left-color: var(--hui-accent);
+}
+
+.admin-setup-wizard .admin-setup-wizard-step__marker {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    font-size: 13px;
+    font-weight: 700;
+    background: var(--hui-surface);
+    color: var(--hui-faint);
+    border: 2px solid var(--hui-line-mid);
+    border-radius: 50%;
+}
+
+.admin-setup-wizard .admin-setup-wizard-step__text {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+    padding-top: 1px;
+}
+
+.admin-setup-wizard .admin-setup-wizard-step__title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--hui-ink);
+}
+
+.admin-setup-wizard .admin-setup-wizard-step__status {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--hui-faint);
+}
+
+.admin-setup-wizard .admin-setup-wizard-step__summary {
+    margin-top: 2px;
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--hui-muted);
+    overflow-wrap: anywhere;
+}
+
+/* Marker and status colours per state; the marker glyph and the status words carry the state as well. */
+.admin-setup-wizard [data-status='current'] > .admin-setup-wizard-step__marker {
+    background: var(--hui-accent);
+    color: var(--hui-on-accent);
+    border-color: var(--hui-accent);
+}
+
+.admin-setup-wizard .admin-setup-wizard-step[data-status='current'] > .admin-setup-wizard-step__marker {
+    box-shadow: 0 0 0 3px var(--admin-setup-wizard-accent-ring);
+}
+
+.admin-setup-wizard .admin-setup-wizard-step[data-status='current'] .admin-setup-wizard-step__title {
+    font-weight: 700;
+}
+
+.admin-setup-wizard .admin-setup-wizard-step[data-status='current'] .admin-setup-wizard-step__status {
+    color: var(--hui-accent-ink);
+}
+
+.admin-setup-wizard [data-status='done'] > .admin-setup-wizard-step__marker {
+    background: var(--hui-ok);
+    color: var(--hui-on-accent);
+    border-color: var(--hui-ok);
+}
+
+.admin-setup-wizard .admin-setup-wizard-step[data-status='done'] .admin-setup-wizard-step__status {
+    color: var(--hui-ok-ink);
+}
+
+.admin-setup-wizard [data-status='attention'] > .admin-setup-wizard-step__marker {
+    background: var(--hui-warn-bg);
+    color: var(--admin-setup-wizard-warn-ink);
+    border-color: var(--hui-warn);
+}
+
+.admin-setup-wizard .admin-setup-wizard-step[data-status='attention'] .admin-setup-wizard-step__status {
+    color: var(--admin-setup-wizard-warn-ink);
+}
+
+.admin-setup-wizard [data-status='skipped'] > .admin-setup-wizard-step__marker {
+    background: var(--hui-neutral);
+    color: var(--hui-ink-soft);
+    border-color: var(--admin-setup-wizard-line-muted);
+}
+
+.admin-setup-wizard .admin-setup-wizard-step[data-status='skipped'] .admin-setup-wizard-step__status {
+    color: var(--hui-muted);
+}
+
+/* Stepper, narrow: a wrapping row of chips above the content */
+
+.admin-setup-wizard .admin-setup-wizard-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 10px 24px;
+    background: var(--hui-surface);
+    border-bottom: 1px solid var(--hui-line);
+}
+
+.admin-setup-wizard .admin-setup-wizard-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px 3px 3px;
+    background: var(--hui-surface);
+    border: 1px solid var(--hui-line);
+    border-radius: var(--hui-radius-pill);
+    font-family: var(--hui-font);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--hui-ink);
+    cursor: pointer;
+}
+
+.admin-setup-wizard .admin-setup-wizard-chip:focus-visible {
+    outline-offset: 1px;
+}
+
+.admin-setup-wizard .admin-setup-wizard-chip[data-status='current'] {
+    background: var(--hui-accent-bg);
+    border-color: var(--hui-accent);
+}
+
+.admin-setup-wizard .admin-setup-wizard-chip > .admin-setup-wizard-step__marker {
+    width: 22px;
+    height: 22px;
+    font-size: 11px;
+    border-width: 1px;
+}
+
+/* Step heading */
+
+.admin-setup-wizard .admin-setup-wizard-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-width: 720px;
+}
+
+.admin-setup-wizard .admin-setup-wizard-heading__kicker {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--hui-accent-ink);
+}
+
+.admin-setup-wizard .admin-setup-wizard-heading__title {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--hui-ink);
+}
+
+.admin-setup-wizard .admin-setup-wizard-heading__intro {
+    margin: 2px 0 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--hui-ink-soft);
+    text-wrap: pretty;
+}
+
+.admin-setup-wizard .admin-setup-wizard-heading__skip {
+    align-self: flex-start;
+    margin-top: 2px;
+}
+
+/* Footer, pinned to the bottom of the viewport while the page scrolls */
+
+.admin-setup-wizard .admin-setup-wizard-footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 16px;
+    padding: 14px 32px;
+    background: var(--hui-surface);
+    border-top: 1px solid var(--hui-line);
+    box-shadow: var(--admin-setup-wizard-shadow-footer);
+}
+
+.admin-setup-wizard .admin-setup-wizard-footer__status {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 200px;
+    font-size: 13px;
+    color: var(--hui-muted);
+}
+
+.admin-setup-wizard .admin-setup-wizard-footer__status[data-dirty='true'] {
+    color: var(--hui-accent-ink);
+}
+
+.admin-setup-wizard .admin-setup-wizard-footer__text {
+    font-weight: 600;
+}
+
+.admin-setup-wizard .admin-setup-wizard-footer__note {
+    color: var(--hui-muted);
+}
+
+.admin-setup-wizard .admin-setup-wizard-footer__note::before {
+    content: '·';
+    margin-right: 8px;
+}
+
+.admin-setup-wizard .admin-setup-wizard-footer .hui-button--secondary {
+    padding: 9px 16px 9px 12px;
+}
+
+/* ------------------------------------------------------------------------------------------------------------
+ * Kit parts inside the frame
+ * ------------------------------------------------------------------------------------------------------------ */
+
+/*
+ * The kit draws its parts; these rules adjust one where the frame places it, winning over the kit's base-class
+ * rules by the weight the root class adds.
+ */
+
+/* The columns follow the frame's own width, not the window's: one column whenever the frame is narrow. */
+.admin-setup-wizard .admin-setup-wizard-frame[data-layout='narrow'] .hui-columns {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+/* A disclosure link right under a field sits closer to it than the gap of the card's body. */
+.admin-setup-wizard .hui-field + .hui-disclosure {
+    margin-top: -8px;
+}
+
+/*
+ * The status panel's attention state, in the warning tone; the kit colours its own `ok` and `invalid` states and
+ * draws the others neutral. Restyled through the panel's own tokens, as the kit's states are.
+ */
+.admin-setup-wizard .hui-status[data-state='attention'] {
+    --hui-status-dot: var(--hui-warn);
+    --hui-status-tile: var(--hui-warn-bg);
+    --hui-status-word: var(--hui-warn-ink);
+}
+
+/* ------------------------------------------------------------------------------------------------------------
+ * The review step
+ * ------------------------------------------------------------------------------------------------------------ */
+
+/* The step's parts stacked: what the last save came to, what holds Save all back, the table. */
+.admin-setup-wizard .admin-setup-wizard-review-step {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* The table of changes in its card */
+.admin-setup-wizard .admin-setup-wizard-review {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--hui-surface);
+    border: 1px solid var(--hui-line);
+    border-radius: var(--hui-radius-card);
+    box-shadow: var(--hui-shadow-card);
+}
+
+.admin-setup-wizard .admin-setup-wizard-review__head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px;
+}
+
+.admin-setup-wizard .admin-setup-wizard-review__title {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+}
+
+.admin-setup-wizard .admin-setup-wizard-review__title h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--hui-ink);
+}
+
+.admin-setup-wizard .admin-setup-wizard-review__title h3:focus {
+    outline: none;
+}
+
+.admin-setup-wizard .admin-setup-wizard-review__counters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+
+.admin-setup-wizard .admin-setup-wizard-review__count {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--hui-ink-soft);
+}
+
+/* Setting, current, arrow, new, scope */
+.admin-setup-wizard .admin-setup-wizard-review__table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.admin-setup-wizard .admin-setup-wizard-review__table th,
+.admin-setup-wizard .admin-setup-wizard-review__table td {
+    padding: 11px 12px;
+    text-align: left;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+}
+
+.admin-setup-wizard .admin-setup-wizard-review__table :is(th, td):first-child {
+    width: 22%;
+    padding-left: 20px;
+}
+
+.admin-setup-wizard .admin-setup-wizard-review__table :is(th, td):last-child {
+    width: 140px;
+    padding-right: 20px;
+}
+
+.admin-setup-wizard .admin-setup-wizard-review__table thead :is(th, td) {
+    padding-top: 10px;
+    padding-bottom: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    background: var(--admin-setup-wizard-table-head);
+    border-bottom: 1px solid var(--admin-setup-wizard-table-head-line);
+    color: var(--admin-setup-wizard-table-head-ink);
+}
+
+.admin-setup-wizard .admin-setup-wizard-review__table .admin-setup-wizard-review__arrow {
+    width: 28px;
+    padding-left: 0;
+    padding-right: 0;
+    color: var(--hui-line-strong);
+}
+
+.admin-setup-wizard .admin-setup-wizard-review__group th {
+    padding-top: 8px;
+    padding-bottom: 8px;
+    font-weight: 700;
+    background: var(--admin-setup-wizard-tint);
+    border-top: 1px solid var(--hui-line);
+    color: var(--hui-ink-strong);
+}
+
+.admin-setup-wizard .admin-setup-wizard-review__group th > .hui-icon {
+    margin-right: 8px;
+    vertical-align: -4px;
+    color: var(--hui-faint);
+}
+
+.admin-setup-wizard .admin-setup-wizard-review__row {
+    background: var(--hui-surface);
+    border-top: 1px solid var(--admin-setup-wizard-line-soft);
+}
+
+/* A row the last save did not store: tinted, with a bar on its leading edge as well as its outcome in words. */
+.admin-setup-wizard .admin-setup-wizard-review__row:is([data-outcome='refused'], [data-outcome='failed']) {
+    background: var(--admin-setup-wizard-error-row);
+    box-shadow: inset 3px 0 0 var(--hui-error);
+}
+
+.admin-setup-wizard .admin-setup-wizard-review__label {
+    font-weight: 600;
+    color: var(--hui-ink);
+}
+
+.admin-setup-wizard .admin-setup-wizard-review__current,
+.admin-setup-wizard .admin-setup-wizard-review__new {
+    display: flex;
+    flex-direction: column;
+}
+
+.admin-setup-wizard .admin-setup-wizard-review__current {
+    gap: 2px;
+    color: var(--hui-muted);
+}
+
+.admin-setup-wizard .admin-setup-wizard-review__struck {
+    text-decoration: line-through;
+    text-decoration-color: var(--admin-setup-wizard-line-muted);
+}
+
+.admin-setup-wizard .admin-setup-wizard-review__new {
+    gap: 4px;
+}
+
+.admin-setup-wizard .admin-setup-wizard-review__value {
+    font-weight: 700;
+    color: var(--hui-ink);
+}
+
+.admin-setup-wizard .admin-setup-wizard-review__sub {
+    font-size: 12px;
+    color: var(--hui-muted);
+}
+
+/* What the last save did to the row: a glyph and words, never colour alone. */
+.admin-setup-wizard .admin-setup-wizard-review__outcome {
+    display: flex;
+    gap: 4px;
+    align-items: flex-start;
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.admin-setup-wizard .admin-setup-wizard-review__outcome[data-tone='saved'] {
+    font-weight: 600;
+    color: var(--hui-ok-ink);
+}
+
+.admin-setup-wizard .admin-setup-wizard-review__outcome[data-tone='not_saved'] {
+    color: var(--hui-error-ink);
+}
+
+.admin-setup-wizard .admin-setup-wizard-review__outcome > .hui-icon {
+    flex: none;
+}
+
+.admin-setup-wizard .admin-setup-wizard-review__table .admin-setup-wizard-review__scope {
+    padding-top: 9px;
+}
+
+.admin-setup-wizard .admin-setup-wizard-review__scope {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+}
+
+.admin-setup-wizard .admin-setup-wizard-review__scope .hui-button--link {
+    font-size: 13px;
+}
+
+.admin-setup-wizard .admin-setup-wizard-badge--scope {
+    padding-left: 6px;
+    color: var(--hui-ink-strong);
+}
+
+/* "Discard all", asked once more in place */
+.admin-setup-wizard .admin-setup-wizard-review__confirm {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--hui-ink-strong);
+}
+
+/* What holds Save all back */
+.admin-setup-wizard .admin-setup-wizard-blocked__title {
+    margin: 0 0 8px;
+    font-weight: 700;
+}
+
+.admin-setup-wizard .admin-setup-wizard-blocked {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.admin-setup-wizard .admin-setup-wizard-blocked__item {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0;
+}
+
+.admin-setup-wizard .admin-setup-wizard-blocked__text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.admin-setup-wizard .admin-setup-wizard-blocked__detail {
+    font-size: 12px;
+    font-weight: 400;
+}
+
+/*
+ * Nothing to save: the kit's card state, its title a heading. The heading and the line drop the margins the admin
+ * theme gives them, and the heading takes the focus without a ring when the step opens.
+ */
+.admin-setup-wizard .hui-cardstate__title,
+.admin-setup-wizard .hui-cardstate__text {
+    margin: 0;
+}
+
+.admin-setup-wizard .hui-cardstate__title:focus {
+    outline: none;
+}
+
+/* Everything saved */
+.admin-setup-wizard .admin-setup-wizard-success {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--hui-surface);
+    border: 1px solid var(--hui-line);
+    border-radius: var(--hui-radius-card);
+    box-shadow: var(--hui-shadow-card);
+}
+
+.admin-setup-wizard .admin-setup-wizard-success__head {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    padding: 22px 24px;
+    background: var(--admin-setup-wizard-ok-panel);
+    border-bottom: 1px solid var(--admin-setup-wizard-ok-divider);
+}
+
+.admin-setup-wizard .admin-setup-wizard-success__tile {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    background: var(--hui-ok);
+    color: var(--hui-on-accent);
+    border-radius: 50%;
+}
+
+.admin-setup-wizard .admin-setup-wizard-success__titles {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.admin-setup-wizard .admin-setup-wizard-success__title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--admin-setup-wizard-ok-deep);
+}
+
+.admin-setup-wizard .admin-setup-wizard-success__text {
+    font-size: 13px;
+    color: var(--admin-setup-wizard-ok-text);
+}
+
+/* The panel's facts under its head, and a list of ways on the plug-ins put inside the panel */
+.admin-setup-wizard .admin-setup-wizard-success__facts {
+    margin: 0;
+    padding: 18px 24px 22px;
+}
+
+.admin-setup-wizard .admin-setup-wizard-success__links {
+    border-top: 1px solid var(--admin-setup-wizard-line-soft);
+}
+
+/* Narrow, the table's columns share less room: the scope column shrinks and the labels wrap. */
+.admin-setup-wizard .admin-setup-wizard-frame[data-layout='narrow']
+    .admin-setup-wizard-review__table :is(th, td):last-child {
+    width: 110px;
+}
