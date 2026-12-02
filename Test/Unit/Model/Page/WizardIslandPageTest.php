@@ -34,7 +34,7 @@ use PHPUnit\Framework\TestCase;
  *
  * The markup is the shared contract (`Test/_contract/wizard-page.html`) the browser's tests start from, byte for byte:
  * the frame's and the plug-in's stylesheets, the root `hui admin-setup-wizard` with the frame's two lines, the
- * island's document whose page part is `Test/_contract/page-config.json`, then the import map (the kit's four
+ * island's document whose page part is `Test/_contract/page-config.json`, then the import map (the kit's five
  * specifiers, the SDK, the plug-in) and the frame's entry module. The kit's part of the document is the kit's own
  * wording, held to the kit's phrase service rather than to the copy in the contract, so a phrase the kit adds does
  * not fail the wizard's page.

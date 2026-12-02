@@ -114,7 +114,7 @@ A step plug-in adds to one wizard's page through the `contributions` argument of
 - **Styles**: stylesheet file ids, linked after the frame's own.
 - **Extension data**: plug-in id → plain JSON data for that plug-in alone; it is printed into the page, so never a secret.
 
-Contributions add up; a key given twice with different values is a fault of that wizard's declaration and fails its page alone. The frame's own phrases, shared modules and stylesheet are on every wizard's page. The shared modules are the kit's four, which the page host maps on every island page (`preact`, `preact/hooks`, `preact/jsx-runtime` and `@hryvinskyi/admin-ui`), and `@hryvinskyi/admin-setup-wizard`, the SDK the frame and every plug-in import. A plug-in imports the kit's specifiers without declaring them; a contribution whose imports name one of them is a fault of that wizard's declaration.
+Contributions add up; a key given twice with different values is a fault of that wizard's declaration and fails its page alone. The frame's own phrases, shared modules and stylesheet are on every wizard's page. The shared modules are the kit's five, which the page host maps on every island page (`preact`, `preact/hooks`, `preact/jsx-runtime`, `@hryvinskyi/admin-ui` and `@dayflow/blossom-color-picker`, the colour picker the kit loads when a colour input opens it), and `@hryvinskyi/admin-setup-wizard`, the SDK the frame and every plug-in import. A plug-in imports the kit's specifiers without declaring them; a contribution whose imports name one of them is a fault of that wizard's declaration.
 
 ## Draft items: what a wizard saves besides settings
 

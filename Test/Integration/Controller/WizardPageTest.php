@@ -13,6 +13,7 @@ use Hryvinskyi\AdminSetupWizard\Api\Exception\InvalidDeclarationException;
 use Hryvinskyi\AdminSetupWizard\Api\WizardSessionInterface;
 use Hryvinskyi\AdminSetupWizard\Test\Integration\Fixture\DeclaresTestContributions;
 use Hryvinskyi\AdminSetupWizard\Test\Integration\Fixture\DeclaresTestWizards;
+use Hryvinskyi\AdminUi\Api\Page\IslandPageInterface;
 use Magento\Backend\Block\Menu;
 use Magento\Backend\Block\Widget\Breadcrumbs;
 use Magento\Backend\Model\Menu\Item;
@@ -27,7 +28,7 @@ use Magento\TestFramework\TestCase\AbstractBackendController;
  * A wizard's page, rendered by the real admin for a signed-in administrator through the admin page host: the kit's
  * stylesheet, the frame's and a contributed one in that order, the root `admin-setup-wizard hui` with its loading
  * line, the island's document whose kit part carries the admin's locale and the kit's phrases and whose page part is
- * a page configuration the browser can read whose addresses are the session's, the import map with the kit's four
+ * a page configuration the browser can read whose addresses are the session's, the import map with the kit's five
  * specifiers first, then the SDK and the contribution's, and one entry module, the frame's; the page is the named
  * wizard's alone, under the definition's title and menu item
  *
@@ -165,18 +166,12 @@ class WizardPageTest extends AbstractBackendController
         self::assertArrayNotHasKey('frame.switch.yes', $phrases, 'the switch is worded by the kit');
 
         $imports = $this->imports($xpath);
+        $kitSpecifiers = array_keys(IslandPageInterface::KIT_IMPORTS);
         self::assertSame(
-            [
-                'preact',
-                'preact/hooks',
-                'preact/jsx-runtime',
-                '@hryvinskyi/admin-ui',
-                '@hryvinskyi/admin-setup-wizard',
-                '@test/wizard-plugin',
-            ],
+            [...$kitSpecifiers, '@hryvinskyi/admin-setup-wizard', '@test/wizard-plugin'],
             array_keys($imports)
         );
-        foreach (['preact', 'preact/hooks', 'preact/jsx-runtime', '@hryvinskyi/admin-ui'] as $specifier) {
+        foreach ($kitSpecifiers as $specifier) {
             self::assertStringContainsString('/Hryvinskyi_AdminUi/js/admin-ui/', $imports[$specifier] ?? '');
         }
         self::assertStringContainsString(
